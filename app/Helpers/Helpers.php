@@ -193,13 +193,17 @@ if (! function_exists('sendSmsWithFallback')) {
 
             $json = $response->json();
             $status = is_array($json) ? strtolower((string) ($json['status'] ?? '')) : '';
-            $accepted = $response->successful() && ($status === '' ? true : $status === 'success');
+            // smspro renvoie le statut opérateur dans data.status ("Delivered|…" ou "ERD|…" en échec).
+            $dataStatus = is_array($json) ? (string) ($json['data']['status'] ?? '') : '';
+            $operatorFailed = $dataStatus !== '' && preg_match('/^(erd|fail|reject|undeliver|error|expired|blocked)/i', $dataStatus) === 1;
+            $accepted = $response->successful() && ($status === '' ? true : $status === 'success') && ! $operatorFailed;
 
             Log::info('SMS: réponse smspro', [
                 'recipient' => $recipient,
                 'sender' => $currentSender,
                 'http_status' => $response->status(),
                 'body' => $response->body(),
+                'operator_status' => $dataStatus,
                 'accepted' => $accepted,
             ]);
 
@@ -216,7 +220,8 @@ if (! function_exists('sendSmsWithFallback')) {
                         'api_token' => $apiToken,
                         'fallback_sender' => $fallbackSender,
                         'is_fallback' => $index > 0,
-                        'status' => ($index > 0 || $currentSender === $fallbackSender) ? 'delivered' : 'pending',
+                        'provider_status' => mb_substr($dataStatus, 0, 250) ?: null,
+                        'status' => ($index > 0 || $currentSender === $fallbackSender || stripos($dataStatus, 'delivered') === 0) ? 'delivered' : 'pending',
                     ]);
                 } catch (\Throwable $e) {
                     Log::warning('SMS: suivi de livraison non enregistré', ['error' => $e->getMessage()]);
