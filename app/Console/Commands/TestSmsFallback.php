@@ -8,7 +8,7 @@ use Illuminate\Support\Facades\Http;
 
 class TestSmsFallback extends Command
 {
-    protected $signature = 'sms:test-fallback {phone : Numéro CI (10 chiffres)} {--sender=ZZTEST : Sender volontairement non enregistré} {--wait=20 : Secondes avant la vérification}';
+    protected $signature = 'sms:test-fallback {phone : Numéro CI (10 chiffres)} {--sender=FIXIT : Sender à tester (avec repli ROBUS)} {--wait=20 : Secondes avant la vérification}';
     protected $description = 'Test fonctionnel du repli SMS (envoi avec un sender bidon, puis vérification de livraison)';
 
     public function handle(): int
