@@ -166,6 +166,70 @@ if (!function_exists('safeNotify')) {
 }
 
 
+if (! function_exists('sendSmsWithFallback')) {
+    /**
+     * Envoie un SMS via smspro avec l'expéditeur demandé, puis rejoue avec
+     * l'expéditeur de repli (ROBUS) si l'envoi est refusé de façon synchrone.
+     * Retourne la dernière réponse HTTP, ou null si tout a levé une exception.
+     */
+    function sendSmsWithFallback(string $recipient, string $message, string $sender = 'FIXIT', string $apiToken = '20|OCxFaENhPjLssgD7GpVWLyDVbRNBrKAsQfjeW67i41f1b7af', string $fallbackSender = 'ROBUS', int $timeout = 30)
+    {
+        $message = \App\Support\SmsMessage::normalize($message);
+        $senders = array_values(array_unique([$sender, $fallbackSender]));
+        $response = null;
+
+        foreach ($senders as $index => $currentSender) {
+            try {
+                $response = Http::timeout($timeout)->get("https://app.smspro.africa/api/http/sms/send", [
+                    'recipient' => $recipient,
+                    'sender_id' => $currentSender,
+                    'message' => $message,
+                    'api_token' => $apiToken,
+                ]);
+            } catch (\Throwable $e) {
+                Log::warning('SMS: exception avec le sender ' . $currentSender, ['error' => $e->getMessage()]);
+                continue;
+            }
+
+            $json = $response->json();
+            $status = is_array($json) ? strtolower((string) ($json['status'] ?? '')) : '';
+            $accepted = $response->successful() && ($status === '' ? true : $status === 'success');
+
+            Log::info('SMS: réponse smspro', [
+                'recipient' => $recipient,
+                'sender' => $currentSender,
+                'http_status' => $response->status(),
+                'body' => $response->body(),
+                'accepted' => $accepted,
+            ]);
+
+            if ($accepted) {
+                // Suivi asynchrone : sms:check-delivery rejouera avec le sender de repli
+                // si l'opérateur rejette finalement le message (rapport de livraison ERD|…).
+                try {
+                    $uid = is_array($json) ? ($json['data']['uid'] ?? $json['data']['id'] ?? $json['uid'] ?? null) : null;
+                    \App\Models\SmsDelivery::create([
+                        'uid' => is_scalar($uid) ? (string) $uid : null,
+                        'recipient' => $recipient,
+                        'message' => $message,
+                        'sender' => $currentSender,
+                        'api_token' => $apiToken,
+                        'fallback_sender' => $fallbackSender,
+                        'is_fallback' => $index > 0,
+                        'status' => ($index > 0 || $currentSender === $fallbackSender) ? 'delivered' : 'pending',
+                    ]);
+                } catch (\Throwable $e) {
+                    Log::warning('SMS: suivi de livraison non enregistré', ['error' => $e->getMessage()]);
+                }
+
+                return $response;
+            }
+        }
+
+        return $response;
+    }
+}
+
 if (! function_exists('sendTryCashMessage')) {
     /**
      * Envoie un message via TryCash
@@ -177,12 +241,7 @@ if (! function_exists('sendTryCashMessage')) {
 
         try {
 
-            Http::get("https://app.smspro.africa/api/http/sms/send", [
-                'recipient' => "225$encode",
-                'sender_id' => "ROBUS",
-                'message' => \App\Support\SmsMessage::normalize($message),
-                'api_token' => "20|OCxFaENhPjLssgD7GpVWLyDVbRNBrKAsQfjeW67i41f1b7af",
-            ]);
+            sendSmsWithFallback("225$encode", $message, 'FIXIT', "20|OCxFaENhPjLssgD7GpVWLyDVbRNBrKAsQfjeW67i41f1b7af");
 
         } catch (\Exception $e) {
             // Ici tu peux logger l'erreur pour analyse
@@ -821,12 +880,7 @@ if (!function_exists('sendOtpSms')) {
     function sendOtpSms($phone_user, $otpSend)
     {
 
-        $response = Http::get("https://app.smspro.africa/api/http/sms/send", [
-            'recipient' => "225$phone_user",
-            'sender_id' => "Bonjour doc",
-            'message' => \App\Support\SmsMessage::normalize($otpSend),
-            'api_token' => "21|cDXu8PK2lD3MaANrDc8qzeyMoG9ZohPVmSwphAQwe7e6eaac",
-        ]);
+        $response = sendSmsWithFallback("225$phone_user", $otpSend, 'Bonjour doc', "21|cDXu8PK2lD3MaANrDc8qzeyMoG9ZohPVmSwphAQwe7e6eaac");
 
         return $response;
     }

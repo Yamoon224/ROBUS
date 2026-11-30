@@ -682,6 +682,15 @@ Route::get('clear-config-robus',  function () {
 //     return "Queue work command executed";
 // });
 
+// Cron externe (cron-job.org) : repli SMS asynchrone. Protégé par SMS_CRON_SECRET.
+Route::get('/cron/sms-delivery/{secret}', function (string $secret) {
+    $expected = (string) config('services.sms_cron.secret');
+    abort_if($expected === '' || ! hash_equals($expected, $secret), 404);
+
+    Artisan::call('sms:check-delivery');
+    return response()->json(['status' => 'ok']);
+})->middleware('throttle:30,1');
+
 Route::get('/process-queue', function () {
     Artisan::call('queue:work --stop-when-empty');
     return response()->json(['status' => 'Queue processed successfully']);

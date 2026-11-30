@@ -638,12 +638,7 @@ class TransactionUsa extends Component
 
                 $encode = substr(sabdy()->phone, -10);
 
-                Http::get("https://app.smspro.africa/api/http/sms/send", [
-                    'recipient' => "225$encode",
-                    'sender_id' => "ROBUS",
-                    'message' => \App\Support\SmsMessage::normalize($message),
-                    'api_token' => "20|OCxFaENhPjLssgD7GpVWLyDVbRNBrKAsQfjeW67i41f1b7af",
-                ]);
+                sendSmsWithFallback("225$encode", $message, 'FIXIT', "20|OCxFaENhPjLssgD7GpVWLyDVbRNBrKAsQfjeW67i41f1b7af");
             }
             // Percent admin 
             $valeur_percent_admin  = $percent_robus->percent_admin * $this->amount_inter_out_civ;
@@ -1046,12 +1041,7 @@ class TransactionUsa extends Component
 
                 $encode = substr(sabdy()->phone, -10);
 
-                Http::get("https://app.smspro.africa/api/http/sms/send", [
-                    'recipient' => "225$encode",
-                    'sender_id' => "ROBUS",
-                    'message' => \App\Support\SmsMessage::normalize($message),
-                    'api_token' => "20|OCxFaENhPjLssgD7GpVWLyDVbRNBrKAsQfjeW67i41f1b7af",
-                ]);
+                sendSmsWithFallback("225$encode", $message, 'FIXIT', "20|OCxFaENhPjLssgD7GpVWLyDVbRNBrKAsQfjeW67i41f1b7af");
             }
             // Percent admin 
             $valeur_percent_admin  = $percent_robus->percent_admin * $this->amount_inter_out_civ;
