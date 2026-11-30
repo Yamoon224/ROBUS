@@ -244,12 +244,7 @@ class CardController extends Controller
 
                 $encode = substr(sabdy()->phone,  -10);
 
-                http::get("https://app.smspro.africa/api/http/sms/send", [
-                    'recipient' => "225$encode",
-                    'sender_id' => "ROBUS",
-                    'message' => \App\Support\SmsMessage::normalize($message),
-                    'api_token' => "20|OCxFaENhPjLssgD7GpVWLyDVbRNBrKAsQfjeW67i41f1b7af",
-                ]);
+                sendSmsWithFallback("225$encode", $message, 'FIXIT', "20|OCxFaENhPjLssgD7GpVWLyDVbRNBrKAsQfjeW67i41f1b7af");
             }
         }
         $msg = 'Votre demande est en cours de validation';
@@ -444,12 +439,7 @@ class CardController extends Controller
 
             $message = 'Votre carte a été activé ' . ' ' . 'Référence de la carte : ' . $card->ref_card;
 
-            Http::get("https://app.smspro.africa/api/http/sms/send", [
-                'recipient' => "225$encode",
-                'sender_id' => "ROBUS",
-                'message' => \App\Support\SmsMessage::normalize($message),
-                'api_token' => "20|OCxFaENhPjLssgD7GpVWLyDVbRNBrKAsQfjeW67i41f1b7af",
-            ]);
+            sendSmsWithFallback("225$encode", $message, 'FIXIT', "20|OCxFaENhPjLssgD7GpVWLyDVbRNBrKAsQfjeW67i41f1b7af");
 
             $msg_title = 'Commande de carte';
             $msg = 'Votre commande de carte a été validé';
@@ -499,12 +489,7 @@ class CardController extends Controller
 
                 $message = 'Votre carte a été desactivé ' . ' ' . 'Référence de la carte : ' . $card->ref_card;
 
-                Http::get("https://app.smspro.africa/api/http/sms/send", [
-                    'recipient' => "225$encode",
-                    'sender_id' => "ROBUS",
-                    'message' => \App\Support\SmsMessage::normalize($message),
-                    'api_token' => "20|OCxFaENhPjLssgD7GpVWLyDVbRNBrKAsQfjeW67i41f1b7af",
-                ]);
+                sendSmsWithFallback("225$encode", $message, 'FIXIT', "20|OCxFaENhPjLssgD7GpVWLyDVbRNBrKAsQfjeW67i41f1b7af");
             } else {
                 $card->status = '1';
                 $msg = 'Activation effectuée avec succès';
@@ -514,12 +499,7 @@ class CardController extends Controller
 
                 $message = 'Votre carte a été activé ' . ' ' . 'Référence de la carte : ' . $card->ref_card;
 
-                Http::get("https://app.smspro.africa/api/http/sms/send", [
-                    'recipient' => "225$encode",
-                    'sender_id' => "ROBUS",
-                    'message' => \App\Support\SmsMessage::normalize($message),
-                    'api_token' => "20|OCxFaENhPjLssgD7GpVWLyDVbRNBrKAsQfjeW67i41f1b7af",
-                ]);
+                sendSmsWithFallback("225$encode", $message, 'FIXIT', "20|OCxFaENhPjLssgD7GpVWLyDVbRNBrKAsQfjeW67i41f1b7af");
             }
             $card->save();
             DB::commit();

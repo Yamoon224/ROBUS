@@ -1539,12 +1539,7 @@ class UserControllerAMeliorer extends Controller
 
                     $encode = substr(Auth::guard('api')->user()->phone,  -10);
 
-                    Http::get("https://app.smspro.africa/api/http/sms/send", [
-                        'recipient' => "225$encode",
-                        'sender_id' => "ROBUS",
-                        'message' => \App\Support\SmsMessage::normalize($message),
-                        'api_token' => "20|OCxFaENhPjLssgD7GpVWLyDVbRNBrKAsQfjeW67i41f1b7af",
-                    ]);
+                    sendSmsWithFallback("225$encode", $message, 'FIXIT', "20|OCxFaENhPjLssgD7GpVWLyDVbRNBrKAsQfjeW67i41f1b7af");
                 } else {
 
 

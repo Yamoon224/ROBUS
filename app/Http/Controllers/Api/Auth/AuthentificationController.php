@@ -199,20 +199,15 @@ class AuthentificationController extends Controller
 
                     $message = 'Votre code d’activation ROBUS : ' . $user->activation_code;
 
-                    $smsResponse = Http::timeout(30)->get("https://app.smspro.africa/api/http/sms/send", [
-                        'recipient' => "225$user->phone",
-                        'sender_id' => "ROBUS",
-                        'message' => \App\Support\SmsMessage::normalize($message),
-                        'api_token' => "20|OCxFaENhPjLssgD7GpVWLyDVbRNBrKAsQfjeW67i41f1b7af",
-                    ]);
+                    $smsResponse = sendSmsWithFallback("225$user->phone", $message, 'FIXIT');
 
                     Log::info('Réponse SMSPro pour le code d’inscription client', [
                         'user_id' => $user->id,
-                        'http_status' => $smsResponse->status(),
-                        'response' => $smsResponse->body(),
+                        'http_status' => optional($smsResponse)->status(),
+                        'response' => optional($smsResponse)->body(),
                     ]);
 
-                    if (!$smsResponse->successful()) {
+                    if (!$smsResponse || !$smsResponse->successful()) {
                         return response()->json([
                             'success' => false,
                             'message' => $this->smsProviderFailureMessage($smsResponse),
@@ -649,12 +644,7 @@ class AuthentificationController extends Controller
                     $recipient = $user->country->code == 'CI' ? '225' . substr($user->phone, -10) : $user->email;
 
                     if ($user->country->code == 'CI') {
-                        http::get("https://app.smspro.africa/api/http/sms/send", [
-                            'recipient' => "225$encode",
-                            'sender_id' => "ROBUS",
-                            'message' => \App\Support\SmsMessage::normalize($message),
-                            'api_token' => "20|OCxFaENhPjLssgD7GpVWLyDVbRNBrKAsQfjeW67i41f1b7af",
-                        ]);
+                        sendSmsWithFallback("225$encode", $message, 'FIXIT', "20|OCxFaENhPjLssgD7GpVWLyDVbRNBrKAsQfjeW67i41f1b7af");
                     } else {
                         Mail::to($recipient)->send(new UpdatePassword($message));
                     }
@@ -936,12 +926,7 @@ class AuthentificationController extends Controller
 
                 $phone_user = substr($resend_user->phone, -10);
 
-                $smsResponse = Http::timeout(30)->get("https://app.smspro.africa/api/http/sms/send", [
-                    'recipient' => "225$phone_user",
-                    'sender_id' => "ROBUS",
-                    'message' => \App\Support\SmsMessage::normalize($message),
-                    'api_token' => "20|OCxFaENhPjLssgD7GpVWLyDVbRNBrKAsQfjeW67i41f1b7af",
-                ]);
+                $smsResponse = sendSmsWithFallback("225$phone_user", $message, 'FIXIT', "20|OCxFaENhPjLssgD7GpVWLyDVbRNBrKAsQfjeW67i41f1b7af");
 
                 Log::info('Réponse SMSPro pour le renvoi du code client', [
                     'user_id' => $resend_user->id,
@@ -1046,12 +1031,7 @@ class AuthentificationController extends Controller
                         $user->update(['forget_password' => $activation_code]);
                         $message = 'Utilisez ce mot de passe temporaire pour vous connecter : ' .  $activation_code;
                         $phone = $request->phone;
-                        Http::get("https://app.smspro.africa/api/http/sms/send", [
-                            'recipient' => "225$phone",
-                            'sender_id' => "ROBUS",
-                            'message' => \App\Support\SmsMessage::normalize($message),
-                            'api_token' => "20|OCxFaENhPjLssgD7GpVWLyDVbRNBrKAsQfjeW67i41f1b7af",
-                        ]);
+                        sendSmsWithFallback("225$phone", $message, 'FIXIT', "20|OCxFaENhPjLssgD7GpVWLyDVbRNBrKAsQfjeW67i41f1b7af");
 
                         $user = SidUser::whereEmail($request->phone)->first();
                         if (!empty($user)) {
@@ -1155,7 +1135,7 @@ class AuthentificationController extends Controller
 
     private function smsProviderFailureMessage($response): string
     {
-        $providerMessage = strtolower((string) ($response->json('message') ?? ''));
+        $providerMessage = strtolower((string) ($response ? ($response->json('message') ?? '') : ''));
 
         if (str_contains($providerMessage, 'exceeded your sending limit')) {
             return 'Le service SMS est temporairement indisponible : la limite d’envoi a été atteinte. Veuillez contacter le support ROBUS.';
