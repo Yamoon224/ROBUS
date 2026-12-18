@@ -506,7 +506,7 @@ class AdminController extends Controller
 
 
         if ($validator->fails()) {
-            return redirect('account/security')
+            return redirect('account/security/update')
                 ->withErrors($validator)
                 ->with('color', 'danger')
                 ->with('status', 'Erreur de modification')
@@ -520,7 +520,7 @@ class AdminController extends Controller
         $notify->modifyPassword($request);
 
 
-        return redirect('account/security')->with('status', 'Mise a jour effectuée avec succès');
+        return redirect('account/security/update')->with('status', 'Mise a jour effectuée avec succès');
     }
 
 

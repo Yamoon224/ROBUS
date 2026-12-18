@@ -116,7 +116,7 @@ Route::group(['prefix' => ''], function () {
             Route::get('/', [AdminController::class, 'showProfile'])->name('account.profile');
             Route::get('/manager', [AdminController::class, 'showProfileManager'])->name('account.profile.manager');
             Route::get('/security/update', [AdminController::class, 'security'])->name('account.security');
-            Route::get('/security', [AdminController::class, 'securityManager'])->name('account.security.manager');
+            Route::get('/security', [AdminController::class, 'security'])->name('account.security.manager');
             Route::post('/updateProfilManager',  [AdminController::class, 'updateProfilManager'])->name('account.update.manager');
             Route::post('/updateProfil',  [AdminController::class, 'updateProfil'])->name('account.update');
             Route::post('update-password', [AdminController::class, 'UpdatePassword'])->name('account.security.update');
