@@ -629,12 +629,12 @@ Route::post('/payment/callbackWebhook', [PaystackWebhookController::class, 'paym
     ->name('payment.callbackWebhook');
 
 
-// IPN Pixel Innov — appelé serveur→serveur par Pixel Innov (sans CSRF)
+// IPN Pixel Innov - appelé serveur→serveur par Pixel Innov (sans CSRF)
 Route::post('/payment_pixelInnov/callback', [PixelPaymentController::class, 'paymentCallback'])
     ->name('pixelInnov.callback')
     ->withoutMiddleware([\App\Http\Middleware\VerifyCsrfToken::class]);
 
-// IPN Pixel Innov — Transfert Mobile Zone (deux legs)
+// IPN Pixel Innov - Transfert Mobile Zone (deux legs)
 Route::post('/payment_pixelInnov/mobile-transfer/callback', [PixelPaymentController::class, 'mobileTransferCallback'])
     ->name('pixelInnov.mobile-transfer.callback')
     ->withoutMiddleware([\App\Http\Middleware\VerifyCsrfToken::class]);
@@ -896,10 +896,40 @@ Route::get('/cron/pixel-sync', function (Request $request) {
             'cleanup'   => trim($cleanupOutput),
         ]);
     } catch (\Throwable $e) {
-        \Illuminate\Support\Facades\Log::error('cron/pixel-sync — erreur', ['error' => $e->getMessage()]);
+        \Illuminate\Support\Facades\Log::error('cron/pixel-sync - erreur', ['error' => $e->getMessage()]);
         return response()->json(['success' => false, 'error' => $e->getMessage()], 500);
     }
 });
+
+// Heures d'ouverture/fermeture : recalcule le statut de TOUTES les applications
+// (sous-distributeurs, masters, com zones, compagnies, web visiteurs).
+// Le scheduler Laravel ne tourne pas en production : appeler cette route chaque minute (cron-job.org).
+Route::get('/cron/close-status', function (Request $request) {
+    $validToken = (string) env('CRON_TOKEN', '');
+
+    if ($validToken === '' || !hash_equals($validToken, (string) $request->get('token'))) {
+        return response()->json(['error' => 'Unauthorized'], 403);
+    }
+
+    $results = [];
+    foreach ([
+        'app:close-status',
+        'app:close-master-status',
+        'app:close-comzone-status',
+        'app:close-company-status',
+        'app:close-web-status',
+    ] as $command) {
+        try {
+            Artisan::call($command);
+            $results[$command] = 'ok';
+        } catch (\Throwable $e) {
+            \Illuminate\Support\Facades\Log::error('cron/close-status - ' . $command, ['error' => $e->getMessage()]);
+            $results[$command] = 'erreur';
+        }
+    }
+
+    return response()->json(['success' => !in_array('erreur', $results, true), 'commands' => $results]);
+})->middleware('throttle:30,1');
 
 Route::post('/qr-codes/generate', function (Request $request) {
     try {

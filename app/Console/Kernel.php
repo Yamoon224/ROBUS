@@ -23,6 +23,10 @@ class Kernel extends ConsoleKernel
     protected function schedule(Schedule $schedule)
     {
         $schedule->command('app:close-status')->everyMinute()->withoutOverlapping();
+        $schedule->command('app:close-master-status')->everyMinute()->withoutOverlapping();
+        $schedule->command('app:close-comzone-status')->everyMinute()->withoutOverlapping();
+        $schedule->command('app:close-company-status')->everyMinute()->withoutOverlapping();
+        $schedule->command('app:close-web-status')->everyMinute()->withoutOverlapping();
         $schedule->command('sms:check-delivery')->everyMinute()->withoutOverlapping();
         // $schedule->command('queue:work --stop-when-empty')->everyMinute();
         $schedule->job(new CheckAppCompanyStatus)

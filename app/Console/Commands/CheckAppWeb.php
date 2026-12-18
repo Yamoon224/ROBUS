@@ -43,7 +43,8 @@ class CheckAppWeb extends  Command implements ShouldQueue
 
                 $robus_app = CloseAppWeb::whereStatus(true)->where('id', $currentDayOfWeek)->first();
 
-                DB::table('app_statuses')->truncate();
+                // Recalcul complet du statut web (ne touche pas app_statuses, qui est celui des sous-distributeurs)
+                DB::table('app_web_statuses')->truncate();
 
                 if ($robus_app) {
                         $robus_hour_begin = $robus_app->time_start;
