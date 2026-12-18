@@ -817,9 +817,9 @@ Route::get('/reads_application_web', function () {
 // Supprimer les jobs failed également
 Route::get('/delete-all-jobs', function (Request $request) {
     $token = $request->get('token');
-    $validToken = "robus_2026_e08f9b6e96e44b96155dd038db304b16f5a36481";
+    $validToken = (string) env('CRON_TOKEN', '');
     
-    if ($token !== $validToken) {
+    if ($validToken === '' || $token !== $validToken) {
         return response()->json(['error' => 'Unauthorized'], 403);
     }
     
@@ -840,9 +840,9 @@ Route::get('/process-queue', function (Request $request) {
     try {
 
         $token = $request->get('token');
-        $validToken = "robus_2026_e08f9b6e96e44b96155dd038db304b16f5a36481";
+        $validToken = (string) env('CRON_TOKEN', '');
 
-        if ($token !== $validToken) {
+        if ($validToken === '' || $token !== $validToken) {
             return response()->json(['error' => 'Unauthorized'], 403);
         }
 
@@ -870,9 +870,9 @@ Route::get('/process-queue', function (Request $request) {
 // Remplace le scheduler Laravel (non exécuté en production) : resynchronise les PENDING via l'API
 // Pixel (IPN manqué) → handleFailure rembourse le wallet ; relance/rembourse les transferts Zone.
 Route::get('/cron/pixel-sync', function (Request $request) {
-    $validToken = "robus_2026_e08f9b6e96e44b96155dd038db304b16f5a36481";
+    $validToken = (string) env('CRON_TOKEN', '');
 
-    if (!hash_equals($validToken, (string) $request->get('token'))) {
+    if ($validToken === '' || !hash_equals($validToken, (string) $request->get('token'))) {
         return response()->json(['error' => 'Unauthorized'], 403);
     }
 
