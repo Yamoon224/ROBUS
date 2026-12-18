@@ -28,6 +28,7 @@
                     <div class="preview">
                         <form method="POST" action="{{ route('reset.admin.password') }}">
                             @csrf
+                            <input type="hidden" name="token" value="{{ $token }}">
                             @if (Session::has('message'))
                                 <p class="alert {{ Session::get('alert-class', 'alert-info') }}">
                                     {{ Session::get('message') }}</p>

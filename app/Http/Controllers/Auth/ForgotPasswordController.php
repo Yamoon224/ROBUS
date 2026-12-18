@@ -96,6 +96,7 @@ class ForgotPasswordController extends Controller
 
         $validator = Validator::make($request->all(), [
             'email' => 'required|email|exists:sid_users,email',
+            'token' => ['required', 'string'],
             'password' => ['required', 'string', 'min:8', 'confirmed'],
         ], [
             'email.exists' => 'Ce mail n\'existe pas dans chez nous ou n\'existe pas',
@@ -113,11 +114,19 @@ class ForgotPasswordController extends Controller
 
         DB::beginTransaction();
 
-        $updatePassword = DB::table('password_resets')->where([
-            'email' => $request->email,
-            // 'token' => $request->token
-        ])->first();
-        if (!$updatePassword) {
+        // Le jeton recu par mail doit correspondre exactement, ne pas etre expire (60 min)
+        // et appartenir a cet e-mail. Il est a usage unique.
+        $updatePassword = DB::table('password_resets')
+            ->where('email', $request->email)
+            ->orderByDesc('created_at')
+            ->first();
+
+        $tokenValid = $updatePassword
+            && is_string($updatePassword->token)
+            && hash_equals($updatePassword->token, (string) $request->token)
+            && Carbon::parse($updatePassword->created_at)->gt(Carbon::now()->subMinutes(60));
+
+        if (!$tokenValid) {
             DB::rollback();
            
             return back()

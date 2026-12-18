@@ -811,7 +811,17 @@ class AdminController extends Controller
             $user_country = Country::whereId($request->country_id)
                 ->first();
 
-            $user_under = SidUser::whereActivationCode($request->validated_code)
+            // Un code vide ou absent ne doit jamais correspondre (sinon "IS NULL" cible un utilisateur au hasard)
+            $givenCode = is_scalar($request->validated_code) ? trim((string) $request->validated_code) : '';
+            if ($givenCode === '' || !$user_country) {
+                return back()
+                    ->with('color', 'danger')
+                    ->with('status', 'Aucun utilisateur trouvé avec ce code de validation')
+                    ->withInput();
+            }
+
+            $user_under = SidUser::whereNotNull('activation_code')
+                ->where('activation_code', $givenCode)
                 ->first();
 
             $user_email = SidUser::whereEmail($request->email)

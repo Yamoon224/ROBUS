@@ -89,6 +89,34 @@ class PixelInnovService
     }
 
     /**
+     * Confirme aupres de Pixel Innov (appel serveur a serveur) que l'etat annonce par un IPN
+     * est reel. Le hash de l'IPN ne suffit pas : il ne depend que de la cle API et de l'id de
+     * transaction, donc une cle API divulguee permettrait de forger de faux IPN.
+     * Retourne false si Pixel est injoignable, ne connait pas la transaction, ou annonce un autre etat.
+     */
+    public function confirmRemoteState(string $transactionId, string $claimedState): bool
+    {
+        foreach ([false, true] as $isXaf) {
+            $service = (new static())->setXaf($isXaf);
+            if ($service->getApiKey() === '') {
+                continue;
+            }
+
+            $remote = $service->checkTransactionStatus($transactionId);
+            $data = $remote['data'] ?? null;
+            $state = is_array($data) ? ($data['state'] ?? ($data[0]['state'] ?? '')) : '';
+
+            if ($state !== '') {
+                return strtoupper((string) $state) === strtoupper($claimedState);
+            }
+        }
+
+        Log::warning('Pixel Innov - etat distant introuvable pour un IPN', ['transaction_id' => $transactionId]);
+
+        return false;
+    }
+
+    /**
      * Sélectionne la clé API selon le type de devise du service.
      * is_xaf=true → config pixel_innov_xaf, sinon → config pixel_innov
      */

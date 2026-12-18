@@ -617,8 +617,8 @@ Route::group(['prefix' => ''], function () {
 Route::group(['prefix' => 'under_distributers'], function () {
     Route::get('/registers',  [AdminController::class, 'add_under_distributer'])->name('admin.add_under_distributer');
     Route::get('/step_two',  [AdminController::class, 'add_under_distributer_two'])->name('admin.add_under_distributer_two');
-    Route::post('/store_step_one', [AdminController::class, 'store_under_distributerOne'])->name('admin.store_under_distributer');
-    Route::post('/store_step_two', [AdminController::class, 'store_under_distributerTwo'])->name('admin.store_under_distributer_two');
+    Route::post('/store_step_one', [AdminController::class, 'store_under_distributerOne'])->middleware('throttle:10,1')->name('admin.store_under_distributer');
+    Route::post('/store_step_two', [AdminController::class, 'store_under_distributerTwo'])->middleware('throttle:10,1')->name('admin.store_under_distributer_two');
 });
 
 
@@ -666,9 +666,9 @@ Route::get('countrie_distributers/cities/{id}',  [CountrieController::class, 'co
 
 Route::group(['prefix' => 'recover'], function () {
     Route::get('admin/reset/password', [ForgotPasswordController::class, 'showAdminRecover'])->name('recoverAdmin');
-    Route::post('/forget_password', [ForgotPasswordController::class, 'reset_admin_password'])->name('adminRecover.password');
+    Route::post('/forget_password', [ForgotPasswordController::class, 'reset_admin_password'])->middleware('throttle:5,1')->name('adminRecover.password');
     Route::get('admin/reset/{token}', [ForgotPasswordController::class, 'showAdminResetPassword'])->name('resetAdmin');
-    Route::post('admin/password', [ForgotPasswordController::class, 'submitAdminResetPassword'])->name('reset.admin.password');
+    Route::post('admin/password', [ForgotPasswordController::class, 'submitAdminResetPassword'])->middleware('throttle:10,1')->name('reset.admin.password');
 });
 
 Route::get('clear-config-robus',  function () {

@@ -1428,6 +1428,12 @@ class PixelPaymentController extends Controller
             return response()->json(['status' => 'invalid_hash'], 401);
         }
 
+        // Un hash valide ne prouve rien si la cle API a fuite : on confirme l'etat aupres de Pixel
+        if (!app(PixelInnovService::class)->confirmRemoteState((string) $transactionId, (string) $state)) {
+            Log::warning('Pixel Innov - IPN refuse (etat non confirme)', ['transaction_id' => $transactionId, 'state' => $state]);
+            return response()->json(['status' => 'state_not_confirmed'], 401);
+        }
+
         DB::beginTransaction();
         try {
 
@@ -2892,6 +2898,12 @@ class PixelPaymentController extends Controller
             || $pixelService->setXaf(true)->verifyIpnHash($transactionId, $hash);
         if (!$hashValid) {
             return response()->json(['status' => 'invalid_hash'], 401);
+        }
+
+        // Un hash valide ne prouve rien si la cle API a fuite : on confirme l'etat aupres de Pixel
+        if (!app(PixelInnovService::class)->confirmRemoteState((string) $transactionId, (string) $state)) {
+            Log::warning('Pixel Innov - IPN refuse (etat non confirme)', ['transaction_id' => $transactionId, 'state' => $state]);
+            return response()->json(['status' => 'state_not_confirmed'], 401);
         }
 
         $stateUpper = strtoupper($state);
