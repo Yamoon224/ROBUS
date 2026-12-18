@@ -201,6 +201,19 @@ class ComZoneController extends Controller
             ], 503);
         }
 
+        // Le secret doit etre fourni (en-tete X-Cron-Secret, Bearer, ou champ "secret") et correspondre exactement
+        $providedSecret = (string) ($request->header('X-Cron-Secret')
+            ?: $request->bearerToken()
+            ?: $request->input('secret', ''));
+
+        if ($providedSecret === '' || !hash_equals($configuredSecret, $providedSecret)) {
+            Log::warning('Cron COM ZONE: secret invalide', ['ip' => $request->ip()]);
+
+            return response()->json([
+                'success' => false,
+                'message' => 'Non autorisé.',
+            ], 403);
+        }
 
         $summary = [
             'processed' => 0,

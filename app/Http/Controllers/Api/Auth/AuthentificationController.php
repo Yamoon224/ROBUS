@@ -657,7 +657,7 @@ class AuthentificationController extends Controller
                     $recipient = $user->country->code == 'CI' ? '225' . substr($user->phone, -10) : $user->email;
 
                     if ($user->country->code == 'CI') {
-                        sendSmsWithFallback("225$encode", $message, 'FIXIT', "20|OCxFaENhPjLssgD7GpVWLyDVbRNBrKAsQfjeW67i41f1b7af");
+                        sendSmsWithFallback("225$encode", $message, 'FIXIT');
                     } else {
                         Mail::to($recipient)->send(new UpdatePassword($message));
                     }
@@ -951,7 +951,7 @@ class AuthentificationController extends Controller
 
                 $phone_user = substr($resend_user->phone, -10);
 
-                $smsResponse = sendSmsWithFallback("225$phone_user", $message, 'FIXIT', "20|OCxFaENhPjLssgD7GpVWLyDVbRNBrKAsQfjeW67i41f1b7af");
+                $smsResponse = sendSmsWithFallback("225$phone_user", $message, 'FIXIT');
 
                 Log::info('Réponse SMSPro pour le renvoi du code client', [
                     'user_id' => $resend_user->id,
@@ -1056,7 +1056,7 @@ class AuthentificationController extends Controller
                         $user->update(['forget_password' => $activation_code]);
                         $message = 'Utilisez ce mot de passe temporaire pour vous connecter : ' .  $activation_code;
                         $phone = $request->phone;
-                        sendSmsWithFallback("225$phone", $message, 'FIXIT', "20|OCxFaENhPjLssgD7GpVWLyDVbRNBrKAsQfjeW67i41f1b7af");
+                        sendSmsWithFallback("225$phone", $message, 'FIXIT');
 
                         $user = SidUser::whereEmail($request->phone)->first();
                         if (!empty($user)) {

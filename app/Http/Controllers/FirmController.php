@@ -386,7 +386,7 @@ class FirmController extends Controller
                     $encode = substr($user->phone,  -10);
 
 
-                    sendSmsWithFallback("225$encode", $message, 'FIXIT', "20|OCxFaENhPjLssgD7GpVWLyDVbRNBrKAsQfjeW67i41f1b7af");
+                    sendSmsWithFallback("225$encode", $message, 'FIXIT');
                 } else {
 
                     $notify = new MailController;
@@ -405,7 +405,7 @@ class FirmController extends Controller
 
                     $encode = substr($user->phone,  -10);
 
-                    sendSmsWithFallback("225$encode", $message, 'FIXIT', "20|OCxFaENhPjLssgD7GpVWLyDVbRNBrKAsQfjeW67i41f1b7af");
+                    sendSmsWithFallback("225$encode", $message, 'FIXIT');
                 } else {
 
                     $notify = new MailController;
@@ -449,7 +449,7 @@ class FirmController extends Controller
 
                     $encode = substr($user->phone,  -10);
 
-                    sendSmsWithFallback("225$encode", $message, 'FIXIT', "20|OCxFaENhPjLssgD7GpVWLyDVbRNBrKAsQfjeW67i41f1b7af");
+                    sendSmsWithFallback("225$encode", $message, 'FIXIT');
                 } else {
 
                     $notify = new MailController;
@@ -471,7 +471,7 @@ class FirmController extends Controller
 
                     $encode = substr($user->phone,  -10);
 
-                    sendSmsWithFallback("225$encode", $message, 'FIXIT', "20|OCxFaENhPjLssgD7GpVWLyDVbRNBrKAsQfjeW67i41f1b7af");
+                    sendSmsWithFallback("225$encode", $message, 'FIXIT');
                 } else {
 
                     $notify = new MailController;
@@ -518,7 +518,7 @@ class FirmController extends Controller
 
                     $encode = substr($user->phone,  -10);
 
-                    sendSmsWithFallback("225$encode", $message, 'FIXIT', "20|OCxFaENhPjLssgD7GpVWLyDVbRNBrKAsQfjeW67i41f1b7af");
+                    sendSmsWithFallback("225$encode", $message, 'FIXIT');
                 } else {
 
                     $notify = new MailController;
@@ -540,7 +540,7 @@ class FirmController extends Controller
 
                     $encode = substr($user->phone,  -10);
 
-                    sendSmsWithFallback("225$encode", $message, 'FIXIT', "20|OCxFaENhPjLssgD7GpVWLyDVbRNBrKAsQfjeW67i41f1b7af");
+                    sendSmsWithFallback("225$encode", $message, 'FIXIT');
                 } else {
 
                     $notify = new MailController;
@@ -700,7 +700,7 @@ class FirmController extends Controller
 
                         $encode = substr($user->phone,  -10);
 
-                        sendSmsWithFallback("225$encode", $message, 'FIXIT', "20|OCxFaENhPjLssgD7GpVWLyDVbRNBrKAsQfjeW67i41f1b7af");
+                        sendSmsWithFallback("225$encode", $message, 'FIXIT');
                     } else {
 
                         $notify = new MailController;
@@ -733,7 +733,7 @@ class FirmController extends Controller
 
                         $encode = substr($user->phone,  -10);
 
-                        sendSmsWithFallback("225$encode", $message, 'FIXIT', "20|OCxFaENhPjLssgD7GpVWLyDVbRNBrKAsQfjeW67i41f1b7af");
+                        sendSmsWithFallback("225$encode", $message, 'FIXIT');
                     } else {
 
                         $notify = new MailController;
@@ -766,7 +766,7 @@ class FirmController extends Controller
 
                         $encode = substr($user->phone,  -10);
 
-                        sendSmsWithFallback("225$encode", $message, 'FIXIT', "20|OCxFaENhPjLssgD7GpVWLyDVbRNBrKAsQfjeW67i41f1b7af");
+                        sendSmsWithFallback("225$encode", $message, 'FIXIT');
                     } else {
 
                         $notify = new MailController;

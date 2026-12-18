@@ -15,7 +15,7 @@ class TestSmsFallback extends Command
     {
         $recipient = '225' . substr(preg_replace('/\D/', '', $this->argument('phone')), -10);
         $sender = (string) $this->option('sender');
-        $token = '20|OCxFaENhPjLssgD7GpVWLyDVbRNBrKAsQfjeW67i41f1b7af';
+        $token = (string) config('services.smspro.api_token');
 
         $this->info("1) Envoi vers $recipient avec le sender « $sender » (repli ROBUS)");
         $response = sendSmsWithFallback($recipient, 'ROBUS - test du repli SMS ' . now()->format('H:i:s'), $sender, $token);

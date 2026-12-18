@@ -172,8 +172,9 @@ if (! function_exists('sendSmsWithFallback')) {
      * l'expéditeur de repli (ROBUS) si l'envoi est refusé de façon synchrone.
      * Retourne la dernière réponse HTTP, ou null si tout a levé une exception.
      */
-    function sendSmsWithFallback(string $recipient, string $message, string $sender = 'FIXIT', string $apiToken = '20|OCxFaENhPjLssgD7GpVWLyDVbRNBrKAsQfjeW67i41f1b7af', string $fallbackSender = 'ROBUS', int $timeout = 30)
+    function sendSmsWithFallback(string $recipient, string $message, string $sender = 'FIXIT', ?string $apiToken = null, string $fallbackSender = 'ROBUS', int $timeout = 30)
     {
+        $apiToken = $apiToken ?: (string) config('services.smspro.api_token');
         $message = \App\Support\SmsMessage::normalize($message);
         $senders = array_values(array_unique([$sender, $fallbackSender]));
         $response = null;
@@ -246,7 +247,7 @@ if (! function_exists('sendTryCashMessage')) {
 
         try {
 
-            sendSmsWithFallback("225$encode", $message, 'FIXIT', "20|OCxFaENhPjLssgD7GpVWLyDVbRNBrKAsQfjeW67i41f1b7af");
+            sendSmsWithFallback("225$encode", $message, 'FIXIT');
 
         } catch (\Exception $e) {
             // Ici tu peux logger l'erreur pour analyse
@@ -885,7 +886,7 @@ if (!function_exists('sendOtpSms')) {
     function sendOtpSms($phone_user, $otpSend)
     {
 
-        $response = sendSmsWithFallback("225$phone_user", $otpSend, 'Bonjour doc', "21|cDXu8PK2lD3MaANrDc8qzeyMoG9ZohPVmSwphAQwe7e6eaac");
+        $response = sendSmsWithFallback("225$phone_user", $otpSend, 'Bonjour doc', config('services.smspro.otp_token'));
 
         return $response;
     }

@@ -607,7 +607,7 @@ class TransferVisitorsOrigin extends Component
 
                                                                 $encode = substr($check->phone_benef, -10);
 
-                                                                sendSmsWithFallback("225$encode", $message, 'FIXIT', "20|OCxFaENhPjLssgD7GpVWLyDVbRNBrKAsQfjeW67i41f1b7af");
+                                                                sendSmsWithFallback("225$encode", $message, 'FIXIT');
 
 
                                                                 Notification::send(
@@ -698,7 +698,7 @@ class TransferVisitorsOrigin extends Component
 
                                                                 // $encode = substr($check->phone_benef, -10);
 
-                                                                //                 http::get("https://app.smspro.africa/api/http/sms/send?recipient=225$encode&sender_id=ROBUS&message=$message&api_token=20|OCxFaENhPjLssgD7GpVWLyDVbRNBrKAsQfjeW67i41f1b7af");
+                                                                //                 http::get("https://app.smspro.africa/api/http/sms/send?recipient=225$encode&sender_id=ROBUS&message=$message&api_token=<TOKEN>");
 
 
 
@@ -862,7 +862,7 @@ class TransferVisitorsOrigin extends Component
 
                                                         $encode = substr($check->phone, -10);
 
-                                                        sendSmsWithFallback("225$encode", $message, 'FIXIT', "20|OCxFaENhPjLssgD7GpVWLyDVbRNBrKAsQfjeW67i41f1b7af");
+                                                        sendSmsWithFallback("225$encode", $message, 'FIXIT');
 
 
                                                         Notification::send(
@@ -938,7 +938,7 @@ class TransferVisitorsOrigin extends Component
                                                         // $encode = substr($check->phone, -10);
 
                                                         // Http::get(
-                                                        //     "https://app.smspro.africa/api/http/sms/send?recipient=225$encode&sender_id=ROBUS&message=$message&api_token=20|OCxFaENhPjLssgD7GpVWLyDVbRNBrKAsQfjeW67i41f1b7af
+                                                        //     "https://app.smspro.africa/api/http/sms/send?recipient=225$encode&sender_id=ROBUS&message=$message&api_token=<TOKEN>
                                                         // );
 
 
@@ -1081,7 +1081,7 @@ class TransferVisitorsOrigin extends Component
 
                                                         $encode = substr($check->phone_benef, -10);
 
-                                                        sendSmsWithFallback("225$encode", $message, 'FIXIT', "20|OCxFaENhPjLssgD7GpVWLyDVbRNBrKAsQfjeW67i41f1b7af");
+                                                        sendSmsWithFallback("225$encode", $message, 'FIXIT');
 
                                                         //  Send valeur in Admin
                                                         if ($admin_civ->count() > 0) {
@@ -1148,7 +1148,7 @@ class TransferVisitorsOrigin extends Component
                                                         // $encode = substr($check->phone, -10);
 
                                                         // Http::get(
-                                                        //     "https://app.smspro.africa/api/http/sms/send?recipient=225$encode&sender_id=ROBUS&message=$message&api_token=20|OCxFaENhPjLssgD7GpVWLyDVbRNBrKAsQfjeW67i41f1b7af
+                                                        //     "https://app.smspro.africa/api/http/sms/send?recipient=225$encode&sender_id=ROBUS&message=$message&api_token=<TOKEN>
                                                         // );
 
                                                         Transaction::create([
@@ -1307,7 +1307,7 @@ class TransferVisitorsOrigin extends Component
 
                                                         $encode = substr($check->phone, -10);
 
-                                                        sendSmsWithFallback("225$encode", $message, 'FIXIT', "20|OCxFaENhPjLssgD7GpVWLyDVbRNBrKAsQfjeW67i41f1b7af");
+                                                        sendSmsWithFallback("225$encode", $message, 'FIXIT');
 
                                                         Notification::send(
                                                                 $admins,
@@ -1357,7 +1357,7 @@ class TransferVisitorsOrigin extends Component
                                                         // $encode = substr($check->phone, -10);
 
                                                         // Http::get(
-                                                        //     "https://app.smspro.africa/api/http/sms/send?recipient=225$encode&sender_id=ROBUS&message=$message&api_token=20|OCxFaENhPjLssgD7GpVWLyDVbRNBrKAsQfjeW67i41f1b7af
+                                                        //     "https://app.smspro.africa/api/http/sms/send?recipient=225$encode&sender_id=ROBUS&message=$message&api_token=<TOKEN>
                                                         // );
 
                                                         $transaction = OneBetTransaction::create([
@@ -1527,7 +1527,7 @@ class TransferVisitorsOrigin extends Component
 
                                                         $encode = substr($check->phone_benef, -10);
 
-                                                        sendSmsWithFallback("225$encode", $message, 'FIXIT', "20|OCxFaENhPjLssgD7GpVWLyDVbRNBrKAsQfjeW67i41f1b7af");
+                                                        sendSmsWithFallback("225$encode", $message, 'FIXIT');
 
                                                         $valeur_amount_com = $check->adminCom->amount;
 
@@ -1614,7 +1614,7 @@ class TransferVisitorsOrigin extends Component
 
 
                                                         // Http::get(
-                                                        //     "https://app.smspro.africa/api/http/sms/send?recipient=225$encode&sender_id=ROBUS&message=$message&api_token=20|OCxFaENhPjLssgD7GpVWLyDVbRNBrKAsQfjeW67i41f1b7af
+                                                        //     "https://app.smspro.africa/api/http/sms/send?recipient=225$encode&sender_id=ROBUS&message=$message&api_token=<TOKEN>
                                                         // );
 
 

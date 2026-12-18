@@ -1142,14 +1142,32 @@ class TransactionController extends Controller
                 );
             }
 
-            $verify_code =  $this->validatedamountDays->validatedTransaction($request->code_validated);
+            // Le code doit etre une valeur scalaire non vide (pas de tableau ni de code nul)
+            $codeValidated = $request->input('code_validated');
+            $numWallet = $request->input('num_wallet');
+            if (!is_scalar($codeValidated) || trim((string) $codeValidated) === '' || !is_scalar($numWallet) || trim((string) $numWallet) === '') {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Code ou wallet invalide.',
+                ], 333);
+            }
+
+            $verify_code =  $this->validatedamountDays->validatedTransaction(trim((string) $codeValidated));
+
+            // Code inconnu ou deja consomme (code_validated remis a null apres usage)
+            if (!$verify_code) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Code invalide ou expiré.',
+                ], 333);
+            }
 
             $walletUserSearch = $this->validatedamountDays->validatedWallet($request->num_wallet);
 
             $wallet_search = $this->robusTransactionService->searchWalletRobus($request->num_wallet);
 
 
-            if ($verify_code->num_wallet == $request->num_wallet) {
+            if ((string) $verify_code->num_wallet === trim((string) $numWallet)) {
 
 
                 if ($verify_code->status == "SUCCESS") {

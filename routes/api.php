@@ -70,11 +70,11 @@ Route::group(['prefix' => 'v1', 'as' => 'api.'], function () {
 
     Route::prefix('auth')->group(function () {
 
-        Route::post('signUp', [AuthentificationController::class, 'signUp']);
-        Route::post('login', [AuthentificationController::class, 'loginCustumers']);
-        Route::post('masters/login', [AuthentificationController::class, 'loginMaster']);
-        Route::post('comzones/login', [AuthentificationController::class, 'loginComZone']);
-        Route::post('merchants/login', [AuthentificationController::class, 'loginUnderDistributor']);
+        Route::post('signUp', [AuthentificationController::class, 'signUp'])->middleware('throttle:10,1');
+        Route::post('login', [AuthentificationController::class, 'loginCustumers'])->middleware('throttle:10,1');
+        Route::post('masters/login', [AuthentificationController::class, 'loginMaster'])->middleware('throttle:10,1');
+        Route::post('comzones/login', [AuthentificationController::class, 'loginComZone'])->middleware('throttle:10,1');
+        Route::post('merchants/login', [AuthentificationController::class, 'loginUnderDistributor'])->middleware('throttle:10,1');
         Route::post('verify', [AuthentificationController::class, 'verify'])->middleware('throttle:10,1');
         Route::post('resendCode', [AuthentificationController::class, 'resendCode'])->middleware('throttle:3,1');
         Route::post('active_account', [AuthentificationController::class, 'activatePhone'])->middleware('throttle:10,1');
@@ -88,7 +88,7 @@ Route::group(['prefix' => 'v1', 'as' => 'api.'], function () {
         });
     });
 
-    Route::post('cron/comzones/objectifs/recharger', [ComZoneController::class, 'reloadAllAchievedGoals']);
+    Route::post('cron/comzones/objectifs/recharger', [ComZoneController::class, 'reloadAllAchievedGoals'])->middleware('throttle:6,1');
 
     Route::middleware(['auth:api', 'check.suspended'])->group(function () {
 
@@ -282,7 +282,7 @@ Route::group(['prefix' => 'v1', 'as' => 'api.'], function () {
             Route::post('transactions/first_step', [TransactionController::class, 'first_withdrawal']);
             Route::post('transactions/drawal_mooney', [TransactionController::class, 'mooney_withdrawal']);
             Route::post('transactions/drawal_robus', [TransactionController::class, 'robus_withdrawal']);
-            Route::post('transactions/second_step', [TransactionController::class, 'second_withdrawal']);
+            Route::post('transactions/second_step', [TransactionController::class, 'second_withdrawal'])->middleware('throttle:10,1');
 
             Route::post('transactions/store', [TransactionController::class, 'create_transaction']);
             Route::post('transaction/delete/{id}', [TransactionController::class, 'delete_transaction']);
@@ -403,7 +403,7 @@ Route::group(['prefix' => 'v1', 'as' => 'api.'], function () {
     Route::get('/currencies', [CurrencieController::class, 'index']);
 
     // Cities and Country
-    Route::post('/user/forget_password', [AuthentificationController::class, 'forgotPassword']);
+    Route::post('/user/forget_password', [AuthentificationController::class, 'forgotPassword'])->middleware('throttle:5,1');
     Route::get('/cities', [CitieController::class, 'index']);
 });
 

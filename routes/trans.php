@@ -20,13 +20,13 @@ Route::group(['prefix' => 'robus'], function () {
     Route::get('deposits/inters',  [TransactionWebController::class, 'transactions_inters'])->name('web.transactions_inters');
     Route::get('reloads/xbets',  [TransactionWebController::class, 'transactions_xbets'])->name('web.transactions_xbets');
     // Stores
-    Route::post('reloads/store',  [TransactionWebController::class, 'transactions_reload_store'])->name('web.transactions_reloads.stores');
-    Route::post('push/store',  [TransactionWebController::class, 'transactions_push_store'])->name('web.transactions_push.stores');
-    Route::post('phone-credits/store', [TransactionWebController::class, 'transactions_phone_credits_store'])->name('web.transactions_phone_credits.store');
-    Route::post('transactions/store',  [TransactionWebController::class, 'transactions_deposits_store'])->name('web.transactions_deposits_store.stores');
-    Route::post('xbets/store',  [TransactionWebController::class, 'transactions_xbets_store'])->name('web.transactions_xbets_store.stores');
-    Route::post('robus/store',  [TransactionWebController::class, 'transactions_robus_store'])->name('web.transactions_robus_store.stores');
-    Route::post('inters/store',  [TransactionWebController::class, 'transactions_inters_store'])->name('web.transactions_inters_store.stores');
+    Route::post('reloads/store',  [TransactionWebController::class, 'transactions_reload_store'])->name('web.transactions_reloads.stores')->middleware('throttle:20,1');
+    Route::post('push/store',  [TransactionWebController::class, 'transactions_push_store'])->name('web.transactions_push.stores')->middleware('throttle:20,1');
+    Route::post('phone-credits/store', [TransactionWebController::class, 'transactions_phone_credits_store'])->name('web.transactions_phone_credits.store')->middleware('throttle:20,1');
+    Route::post('transactions/store',  [TransactionWebController::class, 'transactions_deposits_store'])->name('web.transactions_deposits_store.stores')->middleware('throttle:20,1');
+    Route::post('xbets/store',  [TransactionWebController::class, 'transactions_xbets_store'])->name('web.transactions_xbets_store.stores')->middleware('throttle:20,1');
+    Route::post('robus/store',  [TransactionWebController::class, 'transactions_robus_store'])->name('web.transactions_robus_store.stores')->middleware('throttle:20,1');
+    Route::post('inters/store',  [TransactionWebController::class, 'transactions_inters_store'])->name('web.transactions_inters_store.stores')->middleware('throttle:20,1');
 
     // Search wallets
     Route::get('search-wallet',  [TransactionWebController::class, 'searchWallet'])->name('search.wallets');

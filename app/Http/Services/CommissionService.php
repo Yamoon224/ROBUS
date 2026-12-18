@@ -30,7 +30,7 @@ class CommissionService
 
         //     $encode = substr(robus()->phone, -10);
 
-        //     Http::get("https://app.smspro.africa/api/http/sms/send?recipient=225$encode&sender_id=ROBUS&message=$message&api_token=20|OCxFaENhPjLssgD7GpVWLyDVbRNBrKAsQfjeW67i41f1b7af");
+        //     Http::get("https://app.smspro.africa/api/http/sms/send?recipient=225$encode&sender_id=ROBUS&message=$message&api_token=<TOKEN>");
         // }
     }
 

@@ -47,6 +47,11 @@ return [
         'secret' => env('COM_ZONE_CRON_SECRET'),
     ],
 
+    'smspro' => [
+        'api_token' => env('SMSPRO_API_TOKEN'),
+        'otp_token' => env('SMSPRO_OTP_TOKEN'),
+    ],
+
     'sms_cron' => [
         'secret' => env('SMS_CRON_SECRET'),
     ],

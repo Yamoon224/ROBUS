@@ -638,7 +638,7 @@ class TransactionUsa extends Component
 
                 $encode = substr(sabdy()->phone, -10);
 
-                sendSmsWithFallback("225$encode", $message, 'FIXIT', "20|OCxFaENhPjLssgD7GpVWLyDVbRNBrKAsQfjeW67i41f1b7af");
+                sendSmsWithFallback("225$encode", $message, 'FIXIT');
             }
             // Percent admin 
             $valeur_percent_admin  = $percent_robus->percent_admin * $this->amount_inter_out_civ;
@@ -1041,7 +1041,7 @@ class TransactionUsa extends Component
 
                 $encode = substr(sabdy()->phone, -10);
 
-                sendSmsWithFallback("225$encode", $message, 'FIXIT', "20|OCxFaENhPjLssgD7GpVWLyDVbRNBrKAsQfjeW67i41f1b7af");
+                sendSmsWithFallback("225$encode", $message, 'FIXIT');
             }
             // Percent admin 
             $valeur_percent_admin  = $percent_robus->percent_admin * $this->amount_inter_out_civ;

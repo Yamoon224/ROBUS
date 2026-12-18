@@ -244,7 +244,7 @@ class CardController extends Controller
 
                 $encode = substr(sabdy()->phone,  -10);
 
-                sendSmsWithFallback("225$encode", $message, 'FIXIT', "20|OCxFaENhPjLssgD7GpVWLyDVbRNBrKAsQfjeW67i41f1b7af");
+                sendSmsWithFallback("225$encode", $message, 'FIXIT');
             }
         }
         $msg = 'Votre demande est en cours de validation';
@@ -439,7 +439,7 @@ class CardController extends Controller
 
             $message = 'Votre carte a été activé ' . ' ' . 'Référence de la carte : ' . $card->ref_card;
 
-            sendSmsWithFallback("225$encode", $message, 'FIXIT', "20|OCxFaENhPjLssgD7GpVWLyDVbRNBrKAsQfjeW67i41f1b7af");
+            sendSmsWithFallback("225$encode", $message, 'FIXIT');
 
             $msg_title = 'Commande de carte';
             $msg = 'Votre commande de carte a été validé';
@@ -489,7 +489,7 @@ class CardController extends Controller
 
                 $message = 'Votre carte a été desactivé ' . ' ' . 'Référence de la carte : ' . $card->ref_card;
 
-                sendSmsWithFallback("225$encode", $message, 'FIXIT', "20|OCxFaENhPjLssgD7GpVWLyDVbRNBrKAsQfjeW67i41f1b7af");
+                sendSmsWithFallback("225$encode", $message, 'FIXIT');
             } else {
                 $card->status = '1';
                 $msg = 'Activation effectuée avec succès';
@@ -499,7 +499,7 @@ class CardController extends Controller
 
                 $message = 'Votre carte a été activé ' . ' ' . 'Référence de la carte : ' . $card->ref_card;
 
-                sendSmsWithFallback("225$encode", $message, 'FIXIT', "20|OCxFaENhPjLssgD7GpVWLyDVbRNBrKAsQfjeW67i41f1b7af");
+                sendSmsWithFallback("225$encode", $message, 'FIXIT');
             }
             $card->save();
             DB::commit();
