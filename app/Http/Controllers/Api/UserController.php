@@ -1278,35 +1278,8 @@ class UserController extends Controller
 
         // ancient countries    
 
-        $user->update([
-            'firstname' => $request->firstname,
-            'lastname' => $request->lastname,
-            // 'email' => $request->email,
-        ]);
-
-        if (!empty($user->forget_password)) {
-            $ancient_password = $request->currency_password;
-
-            if ($ancient_password == $user->forget_password) {
-                $user->update([
-                    'forget_password' => null,
-                    'password' => Hash::make($request->password),
-                ]);
-            }
-        } else {
-
-            $ancient_password = $request->currency_password;
-
-            if ($ancient_password == $user->password) {
-                $user->update([
-                    'password' => Hash::make($request->password),
-                ]);
-            } else {
-
-                $user->update([
-                    'password' => Hash::make($request->password),
-                ]);
-            }
+        if ($error = $this->applyProfileChanges($user, $request)) {
+            return $error;
         }
 
         $user->save();
@@ -1316,6 +1289,58 @@ class UserController extends Controller
             'message' => 'Les informations de profil ont été mises à jour avec succès',
             'user' => new UserSingleCollection($user)
         ], 200);
+    }
+
+    /**
+     * Met à jour nom/prénom (seulement s'ils sont fournis) et, si un nouveau mot de passe est
+     * fourni, le change en exigeant l'ancien (ou le code de réinitialisation forget_password).
+     *
+     * Avant l'incident du 2026-12-18, chaque appel réécrivait le mot de passe sans aucune
+     * vérification (les deux branches faisaient la même mise à jour) et vidait le nom/prénom
+     * quand ils étaient absents.
+     *
+     * @return \Illuminate\Http\JsonResponse|null  réponse d'erreur, ou null si tout est valide
+     */
+    private function applyProfileChanges(SidUser $user, Request $request)
+    {
+        $names = [];
+        foreach (['firstname', 'lastname'] as $field) {
+            if ($request->filled($field)) {
+                $names[$field] = $request->input($field);
+            }
+        }
+        if ($names) {
+            $user->update($names);
+        }
+
+        if (!$request->filled('password')) {
+            return null;
+        }
+
+        $old = (string) $request->input('currency_password', '');
+        $new = (string) $request->input('password');
+
+        // Réinitialisation : le code reçu (forget_password) tient lieu d'ancien mot de passe
+        if (!empty($user->forget_password) && \App\Support\Otp::matches($user->forget_password, $old)) {
+            $user->update([
+                'forget_password' => null,
+                'password' => Hash::make($new),
+            ]);
+
+            return null;
+        }
+
+        // Changement normal : l'ancien mot de passe est obligatoire s'il en existe un
+        if (!empty($user->password) && ($old === '' || !Hash::check($old, $user->password))) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Ancien code incorrect.',
+            ], 422);
+        }
+
+        $user->update(['password' => Hash::make($new)]);
+
+        return null;
     }
 
     public function update_masters(Request $request)
@@ -1339,31 +1364,8 @@ class UserController extends Controller
 
         // ancient countries    
 
-        $user->update([
-            'firstname' => $request->firstname,
-            'lastname' => $request->lastname,
-            // 'email' => $request->email,
-        ]);
-
-        if (!empty($user->forget_password)) {
-
-            $ancient_password = $request->currency_password;
-
-            if ($ancient_password == $user->forget_password) {
-                $user->update([
-                    'forget_password' => null,
-                    'password' => Hash::make($request->password),
-                ]);
-            }
-        } else {
-
-            $ancient_password = $request->currency_password;
-
-            if ($ancient_password == $user->password) {
-                $user->update([
-                    'password' => Hash::make($request->password),
-                ]);
-            }
+        if ($error = $this->applyProfileChanges($user, $request)) {
+            return $error;
         }
 
         $user->save();

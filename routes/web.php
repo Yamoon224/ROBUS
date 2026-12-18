@@ -904,8 +904,9 @@ Route::get('/cron/pixel-sync', function (Request $request) {
 Route::post('/qr-codes/generate', function (Request $request) {
     try {
         // Paramètres optionnels
-        $chunkSize = $request->get('chunk', 50);
-        $sleepTime = $request->get('sleep', 1);
+        // Entiers bornés : ces valeurs sont injectées dans une ligne de commande (exec)
+        $chunkSize = max(1, min(500, (int) $request->get('chunk', 50)));
+        $sleepTime = max(0, min(60, (int) $request->get('sleep', 1)));
 
         // Lancer la commande en arrière-plan (ne bloque pas)
         if (strtoupper(substr(PHP_OS, 0, 3)) === 'WIN') {

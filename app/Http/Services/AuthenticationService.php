@@ -104,7 +104,7 @@ class AuthenticationService
 
                         if ($user->is_under_distributer && Hash::check($password, $user->password)) {
 
-                                if ($user->activation_code === $code_active) {
+                                if (\App\Support\Otp::matches($user->activation_code, $code_active)) {
 
                                         $user->update([
                                                 'last_login' => Carbon::now()->toDateTimeString(),

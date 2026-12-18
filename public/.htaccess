@@ -5,6 +5,11 @@
 
     RewriteEngine On
 
+    # Sécurité (incident du 2026-12-18) : aucun script exécutable dans les sous-dossiers de public/
+    # (uploads KYC, photos de profil...). Seul public/index.php (à la racine) reste exécutable.
+    # Couvre aussi les doubles extensions (x.php.jpg) et les extensions alternatives.
+    RewriteRule ^.+/.*\.(php[0-9]*|phtml|pht|phps|phar|pl|py|cgi|sh|asp|aspx|jsp)(\.|$) - [F,NC,L]
+
     # Handle Authorization Header
     RewriteCond %{HTTP:Authorization} .
     RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]

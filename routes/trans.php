@@ -35,7 +35,7 @@ Route::group(['prefix' => 'robus'], function () {
     Route::get('search-indice/{country_id}',  [TransactionWebController::class, 'searchCountrieName']);
 
     // Pixel Innov - Transfert mobile web public
-    Route::prefix('pixelInnov/mobile-transfer')->name('web.pixelInnov.mobile-transfer.')->group(function () {
+    Route::prefix('pixelInnov/mobile-transfer')->middleware('throttle:30,1')->name('web.pixelInnov.mobile-transfer.')->group(function () {
         Route::get('services', [PixelPaymentController::class, 'listMobileTransferServicesWeb'])->name('services');
         Route::post('calculate', [PixelPaymentController::class, 'calculateMobileZoneTransferWeb'])->name('calculate');
         Route::post('initialize', [PixelPaymentController::class, 'initializeMobileZoneTransferWeb'])->name('initialize');

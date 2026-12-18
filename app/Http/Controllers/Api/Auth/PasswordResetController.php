@@ -43,16 +43,28 @@ class PasswordResetController extends Controller
                 'message' =>'No user found with this email address.'
             ],  422);
         }
-        if($user->verification_code != $request->code){
+        $otpKey = \App\Support\Otp::key('reset', $user->email);
+
+        if(\App\Support\Otp::locked($otpKey)){
+            return response()->json([
+                'success' => false,
+                'message' => 'Too many attempts. Please try again later.'
+            ], 429);
+        }
+
+        if(!\App\Support\Otp::matches($user->verification_code, $request->code)){
+            \App\Support\Otp::fail($otpKey);
             return response()->json([
                 'success' => false,
                 'message' => 'Code does not match.'
             ], 400);
         }else{
+            \App\Support\Otp::clear($otpKey);
 
             if($request->password){
                 $user->update([
                     'password' => bcrypt($request->password),
+                    'verification_code' => null, // code à usage unique
                 ]);
             }
             $user->save();

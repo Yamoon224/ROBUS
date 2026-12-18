@@ -75,12 +75,12 @@ Route::group(['prefix' => 'v1', 'as' => 'api.'], function () {
         Route::post('masters/login', [AuthentificationController::class, 'loginMaster']);
         Route::post('comzones/login', [AuthentificationController::class, 'loginComZone']);
         Route::post('merchants/login', [AuthentificationController::class, 'loginUnderDistributor']);
-        Route::post('verify', [AuthentificationController::class, 'verify']);
-        Route::post('resendCode', [AuthentificationController::class, 'resendCode']);
-        Route::post('active_account', [AuthentificationController::class, 'activatePhone']);
+        Route::post('verify', [AuthentificationController::class, 'verify'])->middleware('throttle:10,1');
+        Route::post('resendCode', [AuthentificationController::class, 'resendCode'])->middleware('throttle:3,1');
+        Route::post('active_account', [AuthentificationController::class, 'activatePhone'])->middleware('throttle:10,1');
 
         // Route::post('password/create', [PasswordResetController::class, 'create']);
-        Route::post('password/reset', [PasswordResetController::class, 'reset']);
+        Route::post('password/reset', [PasswordResetController::class, 'reset'])->middleware('throttle:10,1');
 
         Route::middleware('auth:api')->group(function () {
             Route::get('user', [AuthentificationController::class, 'user']);
@@ -166,7 +166,7 @@ Route::group(['prefix' => 'v1', 'as' => 'api.'], function () {
             Route::get('visites/historicals', [VisiteController::class, 'userhistoricals']);
             Route::get('info', [UserController::class, 'info']);
             Route::get('info/kyc', [UserController::class, 'kyc']);
-            Route::post('info/update', [UserController::class, 'updateInfo']);
+            Route::post('info/update', [UserController::class, 'updateInfo'])->middleware('throttle:10,1');
             Route::post('info/active_compte', [UserController::class, 'updload_identity']);
 
             // Virements
@@ -341,7 +341,7 @@ Route::group(['prefix' => 'v1', 'as' => 'api.'], function () {
             Route::get('dashboard', [UserController::class, 'dashboard_masters']);
             Route::get('info', [UserController::class, 'info_masters']);
             Route::get('info/kyc', [UserController::class, 'kyc_masters']);
-            Route::post('info/update', [UserController::class, 'update_masters']);
+            Route::post('info/update', [UserController::class, 'update_masters'])->middleware('throttle:10,1');
             Route::post('info/active_compte', [UserController::class, 'updload_identity_masters']);
             Route::get('under_distributors', [UserController::class, 'masters_under_distributors']);
 
@@ -373,7 +373,7 @@ Route::group(['prefix' => 'v1', 'as' => 'api.'], function () {
             Route::get('reseau_masters', [UserController::class, 'reseau_masters']);
             Route::get('info', [UserController::class, 'info_masters']);
             Route::get('info/kyc', [UserController::class, 'kyc_masters']);
-            Route::post('info/update', [UserController::class, 'update_masters']);
+            Route::post('info/update', [UserController::class, 'update_masters'])->middleware('throttle:10,1');
             Route::post('info/active_compte', [UserController::class, 'updload_identity_masters']);
             Route::get('transactions/counters', [ComZoneController::class, 'transactionCounters']);
             Route::get('operation_services', [ComZoneController::class, 'operationService']);

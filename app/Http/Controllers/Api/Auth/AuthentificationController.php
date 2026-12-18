@@ -384,16 +384,29 @@ class AuthentificationController extends Controller
                     );
                 }
 
-                $user = SidUser::whereActivationCode(request()->activation_code)
-                    ->first();
+                $activationKey = \App\Support\Otp::key('activate', request()->ip());
 
-                if ($user->activation_code != request()->activation_code) {
+                if (\App\Support\Otp::locked($activationKey)) {
+                    return response()->json([
+                        'success' => false,
+                        'message' => 'Trop de tentatives. Veuillez réessayer dans quelques minutes.'
+                    ], 429);
+                }
+
+                $givenCode = trim((string) request()->activation_code);
+                $user = $givenCode !== ''
+                    ? SidUser::whereActivationCode($givenCode)->first()
+                    : null;
+
+                if (!$user || !\App\Support\Otp::matches($user->activation_code, request()->activation_code)) {
+                    \App\Support\Otp::fail($activationKey);
 
                     return response()->json([
                         'success' => false,
                         'message' => 'Le code ne correspond pas.'
                     ], 333);
                 } else {
+                    \App\Support\Otp::clear($activationKey);
 
 
                     $user->update([
@@ -833,14 +846,26 @@ class AuthentificationController extends Controller
                 'message' => 'No user found with this email address.'
             ], 210);
         }
-        if ($user->verification_code != $request->code) {
+        $otpKey = \App\Support\Otp::key('verify', $user->email);
+
+        if (\App\Support\Otp::locked($otpKey)) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Trop de tentatives. Veuillez réessayer dans quelques minutes.'
+            ], 429);
+        }
+
+        if (!\App\Support\Otp::matches($user->verification_code, $request->code)) {
+            \App\Support\Otp::fail($otpKey);
             return response()->json([
                 'success' => false,
                 'message' => 'Le code ne correspond pas.'
             ], 215);
         } else {
-            $user->email_verified_at = date('Y-m-d H:m:s');
+            \App\Support\Otp::clear($otpKey);
+            $user->email_verified_at = date('Y-m-d H:i:s');
             $user->activation_code = null;
+            $user->verification_code = null; // code à usage unique
             $user->save();
             $tokenResult = $user->createToken('auth_token');
             return $this->loginSuccess($tokenResult, $user);
