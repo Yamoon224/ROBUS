@@ -1,0 +1,24 @@
+# Dossier d'uploads KYC : aucune exécution de script autorisée (incident du 2026-12-18)
+Options -ExecCGI -Indexes
+
+# Refuse tout fichier dont le nom contient une extension exécutable, où qu'elle soit (ex: x.php.jpg)
+<FilesMatch "(?i)\.(php[0-9]?|phtml|pht|phps|phar|pl|py|cgi|sh|asp|aspx|jsp|exe)(\.|$)">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Order allow,deny
+        Deny from all
+    </IfModule>
+</FilesMatch>
+
+# N'autorise que les formats d'images et PDF
+<FilesMatch "(?i)^(?!.*\.(jpe?g|png|gif|webp|bmp|pdf)$).*$">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Order allow,deny
+        Deny from all
+    </IfModule>
+</FilesMatch>

@@ -39,8 +39,16 @@ Route::group(['prefix' => 'robus'], function () {
         Route::get('services', [PixelPaymentController::class, 'listMobileTransferServicesWeb'])->name('services');
         Route::post('calculate', [PixelPaymentController::class, 'calculateMobileZoneTransferWeb'])->name('calculate');
         Route::post('initialize', [PixelPaymentController::class, 'initializeMobileZoneTransferWeb'])->name('initialize');
-        Route::post('/reloadinitialize', [PixelPaymentController::class, 'initializeWebPayment'])
-            ->name('pixelInnov.reload.initialize');
+        // BLOQUÉE (incident du 2026-12-18) : cette route publique permettait de débiter n'importe
+        // quel wallet (simple robus_id) vers un numéro arbitraire, sans authentification.
+        // Le nom est conservé car la vue browse_robus l'utilise. À ne rouvrir qu'avec authentification
+        // et contrôle de propriété du wallet.
+        Route::post('/reloadinitialize', function () {
+            return response()->json([
+                'status'  => false,
+                'message' => 'Service temporairement indisponible.',
+            ], 403);
+        })->name('pixelInnov.reload.initialize');
         Route::post('/reloadcalculate', [PixelPaymentController::class, 'calculateAmount'])
             ->name('pixelInnov.reload.calculate');
         Route::post('status', [PixelPaymentController::class, 'checkMobileZoneTransferStatusWeb'])->name('status');
