@@ -3615,6 +3615,9 @@ class PixelPaymentController extends Controller
         if (str_contains($m, 'error occured on transaction processing') || str_contains($m, 'code 10')) {
             return 'Le service de paiement est momentanément indisponible. Aucun montant n\'a été débité. Veuillez réessayer dans quelques minutes.';
         }
+        if (str_contains($m, 'service indisponible') || str_contains($m, 'service unavailable') || str_contains($m, 'contactez pixpay')) {
+            return PixelInnovService::UNAVAILABLE_MESSAGE;
+        }
         if (str_contains($m, 'not authorize')) {
             return 'Opération non autorisée par l\'opérateur. Vérifiez le numéro et le montant, puis réessayez.';
         }

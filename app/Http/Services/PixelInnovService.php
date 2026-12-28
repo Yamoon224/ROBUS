@@ -8,6 +8,8 @@ use Illuminate\Support\Facades\Log;
 class PixelInnovService
 {
     private string $apiKey;
+    public const UNAVAILABLE_MESSAGE = 'Service de transfert momentanément indisponible, réessayez plus tard.';
+
     private string $baseUrl;
 
     public function __construct()
@@ -41,6 +43,26 @@ class PixelInnovService
                 ]));
 
             $result = $response->json() ?? [];
+
+            // Réponse vide, non JSON ou erreur serveur : on garde une trace exploitable même avec
+            // LOG_LEVEL=warning (statut HTTP + corps brut, sans la clé API) et on renvoie un message clair.
+            if (empty($result) || $response->serverError()) {
+                Log::warning('Pixel Innov — réponse indisponible à l\'init', [
+                    'http'        => $response->status(),
+                    'body'        => mb_substr($response->body(), 0, 1000),
+                    'service_id'  => $data['service_id'] ?? null,
+                    'destination' => $data['destination'] ?? null,
+                    'amount'      => $data['amount'] ?? null,
+                ]);
+
+                if (empty($result)) {
+                    $result = [
+                        'statut_code' => $response->status() ?: 503,
+                        'code'        => 'EMPTY_RESPONSE',
+                        'message'     => self::UNAVAILABLE_MESSAGE,
+                    ];
+                }
+            }
 
             Log::info('Pixel Innov — init transaction', [
                 'payload_sent'   => array_merge($data, ['api_key' => substr($this->apiKey, 0, 6) . '***']),
