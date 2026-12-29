@@ -41,7 +41,7 @@ class CheckAppCompany extends Command
         $robus_app = AppCloseCompany::whereStatus(true)->where('id', $currentDayOfWeek)->first();
 
         // Recalcul complet : une seule ligne "closed" au plus, jamais de doublons ni d'ancien statut
-        DB::table('app_company_statuses')->truncate();
+        DB::table('app_company_statuses')->delete();
 
         if ($robus_app) {
 
@@ -53,7 +53,7 @@ class CheckAppCompany extends Command
 
             if ($currentHour >= $robus_hour_begin && $currentHour <= $robus_hour_end) {
                // Utilisation de la classe DB
-               DB::table('app_company_statuses')->truncate();
+               DB::table('app_company_statuses')->delete();
 
             } else {
                 AppCompanyStatus::create([

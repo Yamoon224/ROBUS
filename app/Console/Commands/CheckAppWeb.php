@@ -44,7 +44,7 @@ class CheckAppWeb extends  Command implements ShouldQueue
                 $robus_app = CloseAppWeb::whereStatus(true)->where('id', $currentDayOfWeek)->first();
 
                 // Recalcul complet du statut web (ne touche pas app_statuses, qui est celui des sous-distributeurs)
-                DB::table('app_web_statuses')->truncate();
+                DB::table('app_web_statuses')->delete();
 
                 if ($robus_app) {
                         $robus_hour_begin = $robus_app->time_start;
@@ -55,7 +55,7 @@ class CheckAppWeb extends  Command implements ShouldQueue
 
                         if ($currentHour >= $robus_hour_begin && $currentHour <= $robus_hour_end) {
                                 // Utilisation de la classe DB pour vider la table des statuts
-                                DB::table('app_web_statuses')->truncate();
+                                DB::table('app_web_statuses')->delete();
                                 // DB::statement('TRUNCATE TABLE app_web_statuses');
                         } else {
                                 // L'application est fermée, enregistrez cet état dans la base de données

@@ -40,7 +40,7 @@ class CheckAppComZones extends Command
         $robus_app = AppCloseCom::whereStatus(true)->where('id', $currentDayOfWeek)->first();
 
         // Recalcul complet : une seule ligne "closed" au plus, jamais de doublons ni d'ancien statut
-        DB::table('app_com_zone_statuses')->truncate();
+        DB::table('app_com_zone_statuses')->delete();
 
         if ($robus_app) {
 
@@ -52,7 +52,7 @@ class CheckAppComZones extends Command
 
             if ($currentHour >= $robus_hour_begin && $currentHour <= $robus_hour_end) {
                // Utilisation de la classe DB
-               DB::table('app_com_zone_statuses')->truncate();
+               DB::table('app_com_zone_statuses')->delete();
 
             } else {
                 AppComZoneStatus::create([

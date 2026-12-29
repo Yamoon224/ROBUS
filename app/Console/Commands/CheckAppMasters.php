@@ -40,7 +40,7 @@ class CheckAppMasters extends Command
         $robus_app = AppCloseMaster::whereStatus(true)->where('id', $currentDayOfWeek)->first();
 
         // Recalcul complet : une seule ligne "closed" au plus, jamais de doublons ni d'ancien statut
-        DB::table('app_master_statuses')->truncate();
+        DB::table('app_master_statuses')->delete();
 
         if ($robus_app) {
 
@@ -52,8 +52,8 @@ class CheckAppMasters extends Command
 
             if ($currentHour >= $robus_hour_begin && $currentHour <= $robus_hour_end) {
                // Utilisation de la classe DB
-               DB::table('app_master_statuses')->truncate();
-               // Ou utilisation de la classe DB avec une requête SQL brute
+               DB::table('app_master_statuses')->delete();
+               // Ou utilisation de la classe DB avec une requête SQL brute
             } else {
                 AppMasterStatus::create([
                     'status_app' => 'closed',

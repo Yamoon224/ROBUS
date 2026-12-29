@@ -42,7 +42,7 @@ class CheckAppStatus extends Command
 
         $robus_app = CloseApp::whereStatus(true)->where('id', $currentDayOfWeek)->first();
 
-        DB::table('app_statuses')->truncate();
+        DB::table('app_statuses')->delete();
 
         if ($robus_app) {
 
@@ -54,7 +54,7 @@ class CheckAppStatus extends Command
             $robus_day = $robus_app->day_of_week;
 
             if ($currentHour >= $robus_hour_begin && $currentHour <= $robus_hour_end) {
-                DB::table('app_statuses')->truncate();
+                DB::table('app_statuses')->delete();
             } else {
                 AppStatus::create([
                     'status_app' => 'closed',
