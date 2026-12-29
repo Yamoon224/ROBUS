@@ -1824,7 +1824,7 @@ class PixelPaymentController extends Controller
             'Commission sous-distributeur Pixel Innov Cash In'
         );
 
-        $this->creditDestinationCountrySupervisor($reload, $pixelConfig, $walletOwner, (float) $amountReceived, (float) $conversionRate);
+        $this->creditDestinationCountrySupervisor($reload, $pixelConfig, (float) $amountReceived, (float) $conversionRate);
 
         Log::info('Pixel Innov — Cash In SUCCESS (mobile money crédité)', [
             'transaction_id' => $ipnData['transaction_id'] ?? null,
@@ -1847,11 +1847,13 @@ class PixelPaymentController extends Controller
     private function creditDestinationCountrySupervisor(
         WalletReload $reload,
         PixelInnoveService $pixelConfig,
-        ?SidUser $sender,
         float $amountReceived,
         float $senderConversionRate
     ): void {
         try {
+            // L'expéditeur est chargé depuis le wallet : pixelInnovUnderCommission renvoie null pour un client simple.
+            $sender = $reload->wallet?->sid_user_id ? SidUser::find($reload->wallet->sid_user_id) : null;
+
             if (!$sender || $sender->is_supervisor || !($sender->is_custumers || $sender->is_under_distributer) || $amountReceived <= 0) {
                 return;
             }
