@@ -901,6 +901,35 @@ Route::get('/cron/pixel-sync', function (Request $request) {
     }
 });
 
+// Cron externe (cron-job.org), à appeler CHAQUE MINUTE : resynchronise uniquement les transactions
+// Pixel Innov récentes (PENDING depuis au moins 1 min, fenêtre de 2 h) pour valider vite un transfert
+// dont l'IPN n'est pas arrivé (reversement UV au superviseur, remboursement en cas d'échec).
+// Le cron /cron/pixel-sync (toutes les 5 min) reste en place pour le rattrapage long et les autres tâches.
+Route::get('/cron/pixel-sync-pending', function (Request $request) {
+    $validToken = (string) env('CRON_TOKEN', '');
+
+    if ($validToken === '' || !hash_equals($validToken, (string) $request->get('token'))) {
+        return response()->json(['error' => 'Unauthorized'], 403);
+    }
+
+    // Un seul passage à la fois : si le précédent dure encore, on ne relance pas
+    $lock = Cache::lock('cron:pixel-sync-pending', 55);
+    if (!$lock->get()) {
+        return response()->json(['success' => true, 'skipped' => 'already_running']);
+    }
+
+    try {
+        Artisan::call('pixel:sync-pending', ['--hours' => 2, '--min-age' => 1]);
+
+        return response()->json(['success' => true, 'sync' => trim(Artisan::output())]);
+    } catch (\Throwable $e) {
+        \Illuminate\Support\Facades\Log::error('cron/pixel-sync-pending - erreur', ['error' => $e->getMessage()]);
+        return response()->json(['success' => false, 'error' => $e->getMessage()], 500);
+    } finally {
+        $lock->release();
+    }
+})->middleware('throttle:90,1');
+
 // Heures d'ouverture/fermeture : recalcule le statut de TOUTES les applications
 // (sous-distributeurs, masters, com zones, compagnies, web visiteurs).
 // Le scheduler Laravel ne tourne pas en production : appeler cette route chaque minute (cron-job.org).

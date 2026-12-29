@@ -10,7 +10,7 @@ use Illuminate\Support\Facades\Log;
 
 class SyncPendingPixelTransactions extends Command
 {
-    protected $signature   = 'pixel:sync-pending {--hours=168 : Fenêtre de rattrapage en heures}';
+    protected $signature   = 'pixel:sync-pending {--hours=168 : Fenêtre de rattrapage en heures} {--min-age=3 : Ancienneté minimale en minutes (attente de la notification Pixel)}';
     protected $description = 'Re-synchronise les transactions Pixel Innov PENDING via l\'API Pixel Innov (IPN manqué ou timeout)';
 
     public function handle(): void
@@ -22,7 +22,7 @@ class SyncPendingPixelTransactions extends Command
                     ->orWhere('payment_method', 'robus_wallet');
             })
             ->whereNotNull('reference')
-            ->where('created_at', '<=', now()->subMinutes(3))   // au moins 3 min sans IPN
+            ->where('created_at', '<=', now()->subMinutes(max(1, (int) $this->option('min-age'))))   // au moins N min sans IPN (3 par défaut)
             ->where('created_at', '>=', now()->subHours((int) $this->option('hours')))  // 7 jours par défaut (rattrapage)
             ->get();
 
