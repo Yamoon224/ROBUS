@@ -17,7 +17,7 @@ class AppCloseMaster extends Model
         'updated_at',
     ];
     
-    protected $fillable = ['day_of_week', 'time_start', 'time_end', 'description', 'status'];
+    protected $fillable = ['day_of_week', 'time_start', 'time_end', 'description', 'status', 'created_by'];
 
     public static function getCloseTime()
     {

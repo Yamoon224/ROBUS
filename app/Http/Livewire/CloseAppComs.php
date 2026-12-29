@@ -57,6 +57,7 @@ class CloseAppComs extends Component
             'time_start' =>  $this->time_begin,
             'description' =>  $this->description,
             'status' => 1,
+            'created_by' => sabdy()->id,
         ]);
         
         $this->resetField();
