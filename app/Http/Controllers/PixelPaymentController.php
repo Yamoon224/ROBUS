@@ -1838,10 +1838,10 @@ class PixelPaymentController extends Controller
     /**
      * Transfert international zone fait par un client ou un sous-distributeur : l'expéditeur a été débité du montant
      * envoyé (UV) à l'init ; à la réussite, le « montant à recevoir » (montant envoyé - frais) est
-     * reversé en UV au wallet du superviseur du pays de destination.
+     * reversé en UV au wallet du superviseur du pays de destination (à défaut, celui de Côte d'Ivoire).
      *
      * Ne fait rien (et ne bloque jamais le transfert) si l'expéditeur n'est ni client ni sous-distributeur (superviseur exclu), si le
-     * transfert reste dans le même pays, si aucun superviseur n'existe dans le pays de destination,
+     * transfert reste dans le même pays, si aucun superviseur n'existe dans le pays de destination ni en Côte d'Ivoire,
      * ou si le reversement a déjà été fait pour cette opération.
      */
     private function creditDestinationCountrySupervisor(
@@ -1875,10 +1875,23 @@ class PixelPaymentController extends Controller
                 ->orderBy('id')
                 ->first();
 
+            $fallbackToCiv = false;
+
+            // Pas de superviseur dans le pays de destination : repli sur le superviseur de Côte d'Ivoire
+            // pour ne pas perdre les UV.
+            if (!$supervisor?->wallet && $destCountryId !== 107) {
+                $supervisor = SidUser::where('is_supervisor', true)
+                    ->where('country_id', 107)
+                    ->whereHas('wallet')
+                    ->orderBy('id')
+                    ->first();
+                $fallbackToCiv = (bool) $supervisor;
+            }
+
             $supervisorWallet = $supervisor?->wallet;
 
             if (!$supervisorWallet) {
-                Log::warning('Pixel Innov - aucun superviseur dans le pays de destination, reversement UV ignoré', [
+                Log::warning('Pixel Innov - aucun superviseur (destination ni Côte d\'Ivoire), reversement UV ignoré', [
                     'wallet_reload_id' => $reload->id,
                     'country_id'       => $destCountryId,
                     'amount_received'  => $amountReceived,
@@ -1901,7 +1914,7 @@ class PixelPaymentController extends Controller
                 return;
             }
 
-            DB::transaction(function () use ($reload, $metadata, $supervisorWallet, $supervisor, $amountCredit, $amountXof, $amountReceived) {
+            DB::transaction(function () use ($reload, $metadata, $supervisorWallet, $supervisor, $amountCredit, $amountXof, $amountReceived, $fallbackToCiv) {
                 $supervisorWallet->increment('amount', $amountCredit);
 
                 LedgerEntry::create([
@@ -1920,6 +1933,7 @@ class PixelPaymentController extends Controller
                     'amount_received'        => $amountReceived,
                     'amount_credited'        => $amountCredit,
                     'amount_xof'             => $amountXof,
+                    'fallback_civ'           => $fallbackToCiv,
                     'at'                     => now()->toDateTimeString(),
                 ];
                 $reload->update(['metadata' => $metadata]);
@@ -1928,6 +1942,7 @@ class PixelPaymentController extends Controller
             Log::info('Pixel Innov - UV reversées au superviseur du pays de destination', [
                 'wallet_reload_id'  => $reload->id,
                 'supervisor_wallet' => $supervisorWallet->wallet_id,
+                'fallback_civ'      => $fallbackToCiv,
                 'amount_received'   => $amountReceived,
                 'amount_credited'   => $amountCredit,
             ]);
