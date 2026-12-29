@@ -1824,6 +1824,8 @@ class PixelPaymentController extends Controller
             'Commission sous-distributeur Pixel Innov Cash In'
         );
 
+        $this->creditDestinationCountrySupervisor($reload, $pixelConfig, $walletOwner, (float) $amountReceived, (float) $conversionRate);
+
         Log::info('Pixel Innov — Cash In SUCCESS (mobile money crédité)', [
             'transaction_id' => $ipnData['transaction_id'] ?? null,
             'wallet_id'      => $reload->wallet_id,
@@ -1831,6 +1833,111 @@ class PixelPaymentController extends Controller
             'commission'     => $totalCommission,
             'amount_received' => $amountReceived,
         ]);
+    }
+
+    /**
+     * Transfert international zone fait par un client ou un sous-distributeur : l'expéditeur a été débité du montant
+     * envoyé (UV) à l'init ; à la réussite, le « montant à recevoir » (montant envoyé - frais) est
+     * reversé en UV au wallet du superviseur du pays de destination.
+     *
+     * Ne fait rien (et ne bloque jamais le transfert) si l'expéditeur n'est ni client ni sous-distributeur (superviseur exclu), si le
+     * transfert reste dans le même pays, si aucun superviseur n'existe dans le pays de destination,
+     * ou si le reversement a déjà été fait pour cette opération.
+     */
+    private function creditDestinationCountrySupervisor(
+        WalletReload $reload,
+        PixelInnoveService $pixelConfig,
+        ?SidUser $sender,
+        float $amountReceived,
+        float $senderConversionRate
+    ): void {
+        try {
+            if (!$sender || $sender->is_supervisor || !($sender->is_custumers || $sender->is_under_distributer) || $amountReceived <= 0) {
+                return;
+            }
+
+            $senderWallet = $reload->wallet;
+            $destCountryId = (int) $pixelConfig->country_id;
+
+            // International uniquement : même pays = pas de reversement
+            if (!$senderWallet || !$destCountryId || (int) $senderWallet->country_id === $destCountryId) {
+                return;
+            }
+
+            $metadata = $this->reloadMetadata($reload);
+            if (!empty($metadata['supervisor_credit'])) {
+                return; // idempotence : déjà reversé
+            }
+
+            $supervisor = SidUser::where('is_supervisor', true)
+                ->where('country_id', $destCountryId)
+                ->whereHas('wallet')
+                ->orderBy('id')
+                ->first();
+
+            $supervisorWallet = $supervisor?->wallet;
+
+            if (!$supervisorWallet) {
+                Log::warning('Pixel Innov - aucun superviseur dans le pays de destination, reversement UV ignoré', [
+                    'wallet_reload_id' => $reload->id,
+                    'country_id'       => $destCountryId,
+                    'amount_received'  => $amountReceived,
+                ]);
+                return;
+            }
+
+            // Conversion : montant (devise de l'expéditeur) -> FCFA CI -> devise du wallet du superviseur
+            $countryCiv   = Country::find(107);
+            $supCurrency  = $supervisorWallet->country?->currencie;
+            $supRate      = ($countryCiv && $supCurrency && $countryCiv->currencie->value == $supCurrency->value)
+                ? 1.0
+                : (float) ($supCurrency->value ?? 1);
+            $supRate      = $supRate > 0 ? $supRate : 1.0;
+
+            $amountXof    = round($amountReceived * $senderConversionRate, 2);
+            $amountCredit = round($amountXof / $supRate, 2);
+
+            if ($amountCredit <= 0) {
+                return;
+            }
+
+            DB::transaction(function () use ($reload, $metadata, $supervisorWallet, $supervisor, $amountCredit, $amountXof, $amountReceived) {
+                $supervisorWallet->increment('amount', $amountCredit);
+
+                LedgerEntry::create([
+                    'transaction_id' => (string) Str::uuid(),
+                    'admin_com_id'   => null,
+                    'debit'          => 0,
+                    'credit'         => $amountXof,
+                    'description'    => 'Reversement UV superviseur pays - transfert zone Pixel Innov #' . $reload->id,
+                    'is_uv'          => true,
+                    'is_pixel'       => true,
+                ]);
+
+                $metadata['supervisor_credit'] = [
+                    'supervisor_sid_user_id' => $supervisor->id,
+                    'supervisor_wallet_id'   => $supervisorWallet->wallet_id,
+                    'amount_received'        => $amountReceived,
+                    'amount_credited'        => $amountCredit,
+                    'amount_xof'             => $amountXof,
+                    'at'                     => now()->toDateTimeString(),
+                ];
+                $reload->update(['metadata' => $metadata]);
+            });
+
+            Log::info('Pixel Innov - UV reversées au superviseur du pays de destination', [
+                'wallet_reload_id'  => $reload->id,
+                'supervisor_wallet' => $supervisorWallet->wallet_id,
+                'amount_received'   => $amountReceived,
+                'amount_credited'   => $amountCredit,
+            ]);
+        } catch (\Throwable $e) {
+            // Ne jamais faire échouer la validation du transfert pour ce reversement
+            Log::error('Pixel Innov - reversement UV au superviseur pays en erreur', [
+                'wallet_reload_id' => $reload->id,
+                'error'            => $e->getMessage(),
+            ]);
+        }
     }
 
     // Cash In (Mobile → Robus) : mobile débité par Pixel → créditer le wallet Robus avec commissions
