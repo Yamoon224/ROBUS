@@ -8,3 +8,5 @@ laravel.log
 *.md
 tests
 docs
+
+ssh-access.txt

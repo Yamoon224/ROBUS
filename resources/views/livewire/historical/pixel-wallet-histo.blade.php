@@ -86,7 +86,8 @@
                 <tbody>
                     @forelse ($historicals as $item)
                         @php
-                            $md = json_decode($item->metadata ?? '', true);
+                            // metadata est casté en tableau par le modèle, mais peut rester une chaîne si doublement encodé
+                            $md = $item->metadata;
                             if (is_string($md)) {
                                 $md = json_decode($md, true);
                             }
